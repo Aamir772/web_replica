@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+'use strict';
+
+const app = require('../app');
+const debug = require('debug')('site-archive-studio:server');
+const http = require('http');
+
+const port = normalizePort(process.env.PORT || '3000');
+const host = process.env.HOST || '127.0.0.1';
+app.set('port', port);
+
+const server = http.createServer(app);
+const io = require('socket.io')(server, {
+  maxHttpBufferSize: 131072,
+  serveClient: true
+});
+
+require('../socket/socket')(io);
+
+server.listen(port, host, onListening);
+server.on('error', onError);
+
+process.on('unhandledRejection', (reason) => console.error('Unhandled rejection:', reason));
+process.on('uncaughtException', (error) => console.error('Uncaught exception:', error));
+
+function normalizePort(value) {
+  const number = parseInt(value, 10);
+  if (Number.isNaN(number)) return value;
+  return number >= 0 ? number : false;
+}
+
+function onError(error) {
+  if (error.syscall !== 'listen') throw error;
+  const bind = typeof port === 'string' ? 'Pipe ' + port : 'Port ' + port;
+  if (error.code === 'EACCES') {
+    console.error(bind + ' requires elevated privileges');
+    process.exit(1);
+  }
+  if (error.code === 'EADDRINUSE') {
+    console.error(bind + ' is already in use');
+    process.exit(1);
+  }
+  throw error;
+}
+
+function onListening() {
+  const address = server.address();
+  const bind = typeof address === 'string' ? 'pipe ' + address : 'port ' + address.port;
+  debug('Listening on ' + bind);
+  console.log('Site Archive Studio is running at http://' + host + ':' + (typeof address === 'object' ? address.port : port));
+  console.log('Local-only by default. Archive sites you own or are authorized to archive.');
+}

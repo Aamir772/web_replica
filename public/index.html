@@ -1,0 +1,190 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Site Archive Studio</title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/javascripts/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SA</div>
+        <div>
+          <h1>Site Archive Studio</h1>
+          <p>Adaptive, high-fidelity archiving for sites you own or are authorized to archive.</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge badge-local">Local only</span>
+        <span class="badge" id="connectionBadge">Connecting</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel config-panel" aria-labelledby="crawlHeading">
+        <div class="panel-header">
+          <h2 id="crawlHeading">New archive</h2>
+          <span class="muted">Adaptive analysis configures the crawl automatically.</span>
+        </div>
+
+        <form id="crawlForm" novalidate>
+          <label for="website">Website URL</label>
+          <div class="input-row">
+            <input id="website" name="website" type="text" autocomplete="off" spellcheck="false" placeholder="https://example.com/" required />
+            <button class="button" id="analyzeButton" type="button">Analyze</button>
+            <button class="button primary" id="startButton" type="submit">Start archive</button>
+          </div>
+          <p class="hint">Public pages only. Credentials, private networks, nonstandard ports and access controls are not bypassed.</p>
+
+          <section class="analysis-card" id="analysisCard" hidden>
+            <h3>Adaptive site profile</h3>
+            <div class="analysis-grid">
+              <div><span>Site type</span><strong id="profileSiteType">-</strong></div>
+              <div><span>Classification</span><strong id="profileClassification">-</strong></div>
+              <div><span>Framework</span><strong id="profileFramework">-</strong></div>
+              <div><span>Rendering</span><strong id="profileRendering">-</strong></div>
+              <div><span>JavaScript</span><strong id="profileJavaScript">-</strong></div>
+              <div><span>Robots.txt</span><strong id="profileRobots">-</strong></div>
+              <div><span>Sitemap</span><strong id="profileSitemap">-</strong></div>
+              <div><span>Discovered pages</span><strong id="profilePages">0</strong></div>
+              <div><span>Confidence</span><strong id="profileConfidence">0%</strong></div>
+              <div><span>Uncertainty</span><strong id="profileUncertainty">-</strong></div>
+            </div>
+            <p class="analysis-strategy" id="profileStrategy">Run Analyze to generate an adaptive crawl configuration.</p>
+            <p class="analysis-strategy" id="profileTechnologies">Technologies: -</p>
+            <p class="analysis-strategy" id="profileSelectedMethods">Selected strategy: -</p>
+          </section>
+
+          <details class="settings" id="settings">
+            <summary>Crawl configuration</summary>
+            <div class="settings-grid">
+              <label>Depth <input id="maxDepth" type="number" min="0" max="10" value="2" /></label>
+              <label>Pages <input id="maxPages" type="number" min="1" max="1000" value="50" /></label>
+              <label>Assets <input id="maxAssets" type="number" min="0" max="5000" value="200" /></label>
+              <label>Total MB <input id="totalMb" type="number" min="1" max="1024" value="100" /></label>
+              <label>Max file MB <input id="fileMb" type="number" min="1" max="100" value="10" /></label>
+              <label>Concurrency <input id="concurrency" type="number" min="1" max="10" value="3" /></label>
+              <label>Rate limit (ms) <input id="rateLimitMs" type="number" min="0" max="60000" value="250" /></label>
+              <label>Page timeout (s) <input id="pageTimeout" type="number" min="1" max="120" value="15" /></label>
+              <label>Browser timeout (s) <input id="browserTimeout" type="number" min="1" max="120" value="10" /></label>
+              <label>Stabilization (ms) <input id="stabilizationMs" type="number" min="0" max="5000" value="750" /></label>
+              <label>Job timeout (s) <input id="jobTimeout" type="number" min="5" max="3600" value="300" /></label>
+              <label>Retries <input id="retries" type="number" min="0" max="3" value="1" /></label>
+              <label>Robots.txt
+                <select id="robots">
+                  <option value="respect" selected>Respect</option>
+                  <option value="strict">Strict</option>
+                  <option value="ignore">Ignore (not recommended)</option>
+                </select>
+              </label>
+              <label>Rendering
+                <select id="renderingMode">
+                  <option value="auto" selected>Adaptive auto</option>
+                  <option value="static">Static only</option>
+                  <option value="browser">Browser rendering</option>
+                </select>
+              </label>
+              <label>URL normalization
+                <select id="urlNormalization">
+                  <option value="standard" selected>Standard</option>
+                  <option value="keep-query">Preserve query</option>
+                  <option value="strip-tracking">Strip tracking parameters</option>
+                </select>
+              </label>
+            </div>
+            <label class="wide">Additional allowed domains (comma separated)
+              <input id="allowedDomains" type="text" placeholder="assets.example.com, cdn.example.com" />
+            </label>
+            <div class="checkboxes">
+              <label><input id="adaptive" type="checkbox" checked /> Adaptive configuration</label>
+              <label><input id="includeSubdomains" type="checkbox" /> Include subdomains</label>
+              <label><input id="browserRendering" type="checkbox" /> Browser rendering</label>
+              <label><input id="sitemapDiscovery" type="checkbox" checked /> Sitemap discovery</label>
+              <label><input id="captureScreenshots" type="checkbox" checked /> Capture screenshots</label>
+              <label><input id="visualValidation" type="checkbox" /> Visual validation</label>
+              <label><input id="sourceMaps" type="checkbox" /> Archive source maps</label>
+              <label><input id="cancelOnDisconnect" type="checkbox" checked /> Stop when this tab disconnects</label>
+            </div>
+          </details>
+
+          <div class="job-controls">
+            <button class="button" id="stopButton" type="button" disabled>Stop</button>
+            <button class="button" id="resumeButton" type="button" disabled>Resume</button>
+            <button class="button" id="retryButton" type="button" disabled>Retry failed</button>
+            <button class="button" id="deleteButton" type="button" disabled>Delete job</button>
+          </div>
+          <label class="wide">Recent jobs
+            <select id="jobSelect"><option value="">No jobs yet</option></select>
+          </label>
+        </form>
+      </section>
+
+      <section class="panel dashboard" aria-labelledby="dashboardHeading">
+        <div class="panel-header">
+          <h2 id="dashboardHeading">Live status</h2>
+          <span class="status" id="statusBadge">Idle</span>
+        </div>
+
+        <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="progressText">Waiting for a crawl</span>
+            <span id="percentText">0%</span>
+          </div>
+          <div class="progress" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="stat-label">Pages discovered</span><strong id="pagesDiscoveredCount">0</strong></div>
+          <div class="stat"><span class="stat-label">Pages</span><strong id="pagesCount">0</strong></div>
+          <div class="stat"><span class="stat-label">Rendered</span><strong id="renderedCount">0</strong></div>
+          <div class="stat"><span class="stat-label">Assets discovered</span><strong id="assetsDiscoveredCount">0</strong></div>
+          <div class="stat"><span class="stat-label">Assets</span><strong id="assetsCount">0</strong></div>
+          <div class="stat"><span class="stat-label">Files</span><strong id="filesCount">0</strong></div>
+          <div class="stat"><span class="stat-label">Failed</span><strong id="failedCount">0</strong></div>
+          <div class="stat"><span class="stat-label">Screenshots</span><strong id="screenshotsCount">0</strong></div>
+          <div class="stat"><span class="stat-label">Fidelity</span><strong id="fidelityCount">-</strong></div>
+          <div class="stat"><span class="stat-label">Elapsed</span><strong id="elapsedTime">00:00</strong></div>
+          <div class="stat"><span class="stat-label">Estimated left</span><strong id="etaTime">--:--</strong></div>
+          <div class="stat stat-wide"><span class="stat-label">Current URL</span><strong class="truncate" id="currentUrl">-</strong></div>
+          <div class="stat stat-wide"><span class="stat-label">Downloaded</span><strong id="bytesCount">0 B</strong></div>
+        </div>
+
+        <div class="archive-box">
+          <button class="button success" id="archiveButton" type="button" disabled>Download archive</button>
+          <button class="button" id="previewButton" type="button" disabled>Preview archive</button>
+          <button class="button" id="validateButton" type="button" disabled>Validate archive</button>
+          <button class="button" id="pageValidationButton" type="button" disabled>Page validation</button>
+          <button class="button" id="updateArchiveButton" type="button" disabled>Update archive</button>
+          <button class="button" id="snapshotButton" type="button" disabled>Create snapshot</button>
+          <a class="link" id="reportLink" href="#" hidden>Crawl report</a>
+          <a class="link" id="fidelityLink" href="#" hidden>Fidelity report</a>
+          <a class="link" id="validationLink" href="#" hidden>Validation report</a>
+          <a class="link" id="failureLink" href="#" hidden>Error report</a>
+        </div>
+
+        <details class="settings" id="pageValidationDetails">
+          <summary>Page-level validation</summary>
+          <div id="pageValidationTable" class="validation-table">No validation report yet.</div>
+        </details>
+
+        <div class="log-header">
+          <h3>Activity log</h3>
+          <button class="link-button" id="clearLog" type="button">Clear</button>
+        </div>
+        <div class="log" id="log" role="log" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer>
+      This tool does not bypass authentication, CAPTCHA, paywalls or access controls and does not produce a guaranteed exact replica.
+    </footer>
+  </body>
+</html>
