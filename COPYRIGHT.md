@@ -1,6 +1,6 @@
 ﻿# Copyright Certificate
 
-This software, Site Archive Studio, and all associated source code, documentation,
+This software, Web_Replica, and all associated source code, documentation,
 assets, and derivative works contained in this repository are the original work
 of the repository owner and contributors.
 
